@@ -1,0 +1,40 @@
+{
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "West Build",
+            "type": "shell",
+            "command": "west build -b rpi_pico app",
+            "group": {
+                "kind": "build",
+                "isDefault": true
+            },
+            "problemMatcher": [
+                "$gcc"
+            ]
+        },
+        {
+            "label": "West Clean Rebuild",
+            "type": "shell",
+            "command": "west build -b rpi_pico app -p",
+            "group": {
+                "kind": "build"
+            },
+            "problemMatcher": [
+                "$gcc"
+            ]
+        },
+        {
+            "label": "West Flash",
+            "type": "shell",
+            "command": "west flash",
+            "problemMatcher": []
+        },
+        {
+            "label": "Clear build",
+            "type": "shell",
+            "command": "rm -r ${workspaceFolder}/build",
+            "problemMatcher": []
+        },
+    ]
+}

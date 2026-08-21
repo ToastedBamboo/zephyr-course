@@ -4,3 +4,9 @@ build
 # West files
 .west
 deps
+
+# VS Code
+.vscode/*
+!.vscode/c_cpp_properties.json
+!.vscode/launch.json
+!.vscode/tasks.json
