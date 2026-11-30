@@ -1,0 +1,10 @@
+/*
+ * Copyright (c) 2021 Yonatan Schachter
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+/dts-v1/;
+
+#include "custom_rpi_pico-common.dtsi"
+#include "custom_rpi_pico-led.dtsi"
