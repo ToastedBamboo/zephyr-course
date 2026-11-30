@@ -10,6 +10,7 @@ struct led_sensor_config {
 
 struct led_sensor_data {
 	int32_t last_state;
+	uint16_t hold_ms;
 };
 
 static int led_sensor_init(const struct device *dev)
@@ -23,6 +24,17 @@ static int led_sensor_init(const struct device *dev)
 	return gpio_pin_configure_dt(&cfg->led, GPIO_OUTPUT_INACTIVE);
 }
 
+// Own functions
+
+void led_sensor_set_hold_ms(const struct device *dev, uint16_t hold_ms)
+{
+	struct led_sensor_data *data = dev->data;
+
+	data->hold_ms = hold_ms;
+}
+
+// Sensor API
+
 static int led_sensor_sample_fetch(const struct device *dev, enum sensor_channel chan)
 {
 	const struct led_sensor_config *cfg = dev->config;
@@ -35,6 +47,10 @@ static int led_sensor_sample_fetch(const struct device *dev, enum sensor_channel
 	int ret = gpio_pin_set_dt(&cfg->led, 1);
 	if (ret < 0) {
 		return ret;
+	}
+
+	if (data->hold_ms > 0) {
+		k_msleep(data->hold_ms);
 	}
 
 	data->last_state = 1;

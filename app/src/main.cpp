@@ -14,6 +14,8 @@ int main(void)
 		return -ENODEV;
 	}
 
+	led_sensor_set_hold_ms(led, 1000);
+
 	struct sensor_value sample;
 
 	for (;;) {
