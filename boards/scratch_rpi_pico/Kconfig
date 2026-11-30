@@ -1,0 +1,2 @@
+config BOARD_SCRATCH_RPI_PICO
+    select RP2_FLASH_W25Q080

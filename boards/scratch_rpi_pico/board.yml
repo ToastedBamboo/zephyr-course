@@ -1,0 +1,6 @@
+board:
+  name: scratch_rpi_pico
+  full_name: Raspberry Pi Pico from scratch
+  vendor: raspberrypi
+  socs:
+    - name: rp2040

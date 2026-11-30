@@ -1,0 +1,2 @@
+config BOARD_SCRATCH_RPI_PICO
+    select SOC_RP2040
