@@ -1,9 +1,5 @@
 /*
- * Ring Buffer Module - Homework Test Skeleton
- *
- * test_fresh_state is provided as a worked example. Fill in the remaining
- * 7 ZTEST bodies according to TEST_SPEC.md. Stubs call ztest_test_skip()
- * so the binary builds and runs cleanly before each test is implemented.
+ * Ring Buffer Module - Unit Tests
  *
  * Run:
  *   west twister -T tests/ring_buf -p native_sim
@@ -43,11 +39,10 @@ ZTEST(ring_buf_init, test_fresh_state)
 
 ZTEST(ring_buf_init, test_reinit_clears_state)
 {
-	/* TODO(l8-task1): Push a value, call rb_init(4) again, then
-	 * verify the buffer is empty and count is 0.
-	 * See TEST_SPEC.md "Suite ring_buf_init" #2.
-	 */
-	ztest_test_skip();
+	zassert_ok(rb_push(99), "Push before reinitialization must succeed");
+	zassert_ok(rb_init(4), "Reinitialization must succeed");
+	zassert_true(rb_is_empty(), "Reinitialized buffer must be empty");
+	zassert_equal(rb_count(), 0, "Reinitialized buffer count must be 0");
 }
 
 /*
@@ -61,28 +56,39 @@ ZTEST_SUITE(ring_buf_push_pop, NULL, NULL, before, NULL, NULL);
 
 ZTEST(ring_buf_push_pop, test_single_push_pop)
 {
-	/* TODO(l8-task1): rb_push(42), rb_pop(&v) -> v == 42, buffer empty after.
-	 * See TEST_SPEC.md "Suite ring_buf_push_pop" #1.
-	 */
-	ztest_test_skip();
+	int value = 0;
+
+	zassert_ok(rb_push(42), "Push must succeed");
+	zassert_ok(rb_pop(&value), "Pop must succeed");
+	zassert_equal(value, 42, "Pop must return the value that was pushed");
+	zassert_true(rb_is_empty(), "Buffer must be empty after the pop");
 }
 
 ZTEST(ring_buf_push_pop, test_fifo_order)
 {
-	/* TODO(l8-task1): rb_push(1), rb_push(2), rb_push(3); pop three times
-	 * and verify the values come out as 1, 2, 3 in that order.
-	 * See TEST_SPEC.md "Suite ring_buf_push_pop" #2.
-	 */
-	ztest_test_skip();
+	for (int value = 1; value <= 3; value++) {
+		zassert_ok(rb_push(value), "Push of %d must succeed", value);
+	}
+
+	for (int expected = 1; expected <= 3; expected++) {
+		int value = 0;
+
+		zassert_ok(rb_pop(&value), "Pop of %d must succeed", expected);
+		zassert_equal(value, expected, "Expected FIFO value %d", expected);
+	}
+
+	zassert_true(rb_is_empty(), "Buffer must be empty after all values are popped");
 }
 
 ZTEST(ring_buf_push_pop, test_push_full_returns_enospc)
 {
-	/* TODO(l8-task1): Fill the buffer to its capacity of 4, then push
-	 * one more value -> -ENOSPC.
-	 * See TEST_SPEC.md "Suite ring_buf_push_pop" #3.
-	 */
-	ztest_test_skip();
+	for (int value = 1; value <= 4; value++) {
+		zassert_ok(rb_push(value), "Push of %d must succeed", value);
+	}
+
+	zassert_true(rb_is_full(), "Buffer must be full after four pushes");
+	zassert_equal(rb_push(99), -ENOSPC, "Push to a full buffer must fail with -ENOSPC");
+	zassert_equal(rb_count(), 4, "Rejected push must leave the count at 4");
 }
 
 /*
@@ -96,25 +102,29 @@ ZTEST_SUITE(ring_buf_boundaries, NULL, NULL, before, NULL, NULL);
 
 ZTEST(ring_buf_boundaries, test_peek_does_not_consume)
 {
-	/* TODO(l8-task1): rb_push(7); rb_peek(&v) -> v == 7; rb_peek(&v) again
-	 * -> v == 7; rb_count() still == 1.
-	 * See TEST_SPEC.md "Suite ring_buf_boundaries" #1.
-	 */
-	ztest_test_skip();
+	int value = 0;
+
+	zassert_ok(rb_push(7), "Push must succeed");
+	zassert_ok(rb_peek(&value), "First peek must succeed");
+	zassert_equal(value, 7, "First peek must return 7");
+
+	value = 0;
+	zassert_ok(rb_peek(&value), "Second peek must succeed");
+	zassert_equal(value, 7, "Second peek must return the same value");
+	zassert_equal(rb_count(), 1, "Peeking must leave the count at 1");
 }
 
 ZTEST(ring_buf_boundaries, test_pop_null_returns_einval)
 {
-	/* TODO(l8-task1): rb_pop(NULL) -> -EINVAL.
-	 * See TEST_SPEC.md "Suite ring_buf_boundaries" #2.
-	 */
-	ztest_test_skip();
+	zassert_equal(rb_pop(NULL), -EINVAL, "Pop with a NULL output pointer must fail with -EINVAL");
 }
 
 ZTEST(ring_buf_boundaries, test_is_full_after_fill)
 {
-	/* TODO(l8-task1): push 4 values -> rb_is_full() == true, rb_count() == 4.
-	 * See TEST_SPEC.md "Suite ring_buf_boundaries" #3.
-	 */
-	ztest_test_skip();
+	for (int value = 1; value <= 4; value++) {
+		zassert_ok(rb_push(value), "Push of %d must succeed", value);
+	}
+
+	zassert_true(rb_is_full(), "Buffer must be full after four pushes");
+	zassert_equal(rb_count(), 4, "Full buffer count must be 4");
 }
