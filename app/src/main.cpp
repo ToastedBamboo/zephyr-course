@@ -1,5 +1,6 @@
 #include <zephyr/kernel.h>
 #include <zephyr/logging/log.h>
+#include <zephyr/shell/shell.h>
 
 #include <led_sensor/led_sensor.h>
 
@@ -14,26 +15,64 @@ int main(void)
 		return -ENODEV;
 	}
 
-	led_sensor_set_hold_ms(led, 1000);
+	return 0;
+}
+
+static int cmd_fetch(const struct shell *sh, size_t argc, char **argv)
+{
+	ARG_UNUSED(argc);
+	ARG_UNUSED(argv);
+
+	if (!device_is_ready(led)) {
+		shell_error(sh, "Device is not ready");
+		return -ENODEV;
+	}
+
+	int ret = sensor_sample_fetch(led);
+	if (ret < 0) {
+		shell_error(sh, "Could not fetch the LED sensor");
+	};
+
+	return ret;
+}
+
+static int cmd_read(const struct shell *sh, size_t argc, char **argv)
+{
+	ARG_UNUSED(argc);
+	ARG_UNUSED(argv);
+
+	if (!device_is_ready(led)) {
+		shell_error(sh, "Device is not ready");
+		return -ENODEV;
+	}
 
 	struct sensor_value sample;
-
-	for (;;) {
-		int ret = sensor_sample_fetch(led);
-		if (ret < 0) {
-			LOG_ERR("Sample fetch failed (%d)", ret);
-			return ret;
-		}
-
-		k_msleep(CONFIG_APP_HEARTBEAT_PERIOD_MS);
-
-		ret = sensor_channel_get(led, LED_SENSOR_CHAN_STATE, &sample);
-		if (ret < 0) {
-			LOG_ERR("Channel get failed (%d)", ret);
-			return ret;
-		}
-
-		LOG_INF("Fetched LED state: %d", sample.val1);
-		k_msleep(CONFIG_APP_HEARTBEAT_PERIOD_MS);
+	int ret = sensor_channel_get(led, LED_SENSOR_CHAN_STATE, &sample);
+	if (ret < 0) {
+		shell_error(sh, "Error while reading LED driver state");
+		return ret;
 	}
+
+	shell_print(sh, "LED state: %d", sample.val1);
+
+	return 0;
 }
+
+static int cmd_info(const struct shell *sh, size_t argc, char **argv)
+{
+	ARG_UNUSED(argc);
+	ARG_UNUSED(argv);
+
+	bool ready = device_is_ready(led);
+
+	shell_print(sh, "LED device: name=%s, ready=%d", led->name, ready);
+
+	return 0;
+}
+
+SHELL_STATIC_SUBCMD_SET_CREATE(
+	sensor_subcommands, SHELL_CMD(fetch, NULL, "Fetch a sample and turn the LED on", cmd_fetch),
+	SHELL_CMD(read, NULL, "Read the sample and turn the LED off", cmd_read),
+	SHELL_CMD(info, NULL, "Show sensor name and readiness", cmd_info), SHELL_SUBCMD_SET_END);
+
+SHELL_CMD_REGISTER(sensor, &sensor_subcommands, "LED sensor commands", NULL);
