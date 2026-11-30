@@ -1,0 +1,7 @@
+menuconfig LED_SENSOR
+    bool "Course driver backed by LED"
+    default y
+    depends on SENSOR && DT_HAS_DAVID_LED_SENSOR_ENABLED
+    select GPIO
+    help
+        Enable the course driver for controlling an LED

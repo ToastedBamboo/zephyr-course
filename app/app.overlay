@@ -1,5 +1,11 @@
 / {
 	aliases {
-		app-led = &led0;
+		app-led = &our_led;
+	};
+
+	our_led: led_node {
+		compatible = "david,led_sensor";
+		led = <&led0>;
+		status = "okay";
 	};
 };

@@ -1,0 +1,9 @@
+description: Course sensor driver backed by an LED
+compatible: "david,led_sensor"
+include: base.yaml
+
+properties:
+  led:
+    type: phandle
+    required: true
+    description: Reference to the LED node whose GPIO drives the LED.

@@ -1,0 +1,6 @@
+name: led_sensor_custom_driver
+build: 
+  cmake: .
+  kconfig: Kconfig
+  settings:
+    dts_root: .
